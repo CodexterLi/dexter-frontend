@@ -1,41 +1,30 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
-import { DEFAULT_LOCALE, normalizeLocale, type Locale } from "./locale";
-import { translations } from "./translations";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, resolveLocale, type Locale } from "./config";
+import { MESSAGES, type Messages } from "./messages";
 
-export async function detectLocaleServer(): Promise<Locale> {
-  const cookieStore = await cookies();
-  let locale = cookieStore.get("locale")?.value;
-  if (locale !== undefined) {
-    try {
-      locale = decodeURIComponent(locale);
-    } catch {
-      // Keep raw cookie value when decoding fails.
+/**
+ * The request's locale: the cookie set by the language switch, else the first
+ * supported entry of Accept-Language, else the default. Reading cookies and
+ * headers makes the caller dynamic, so call it inside a <Suspense> boundary.
+ */
+export async function getLocale(): Promise<Locale> {
+  const fromCookie = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  if (fromCookie) {
+    return fromCookie;
+  }
+  const acceptLanguage = (await headers()).get("accept-language") ?? "";
+  for (const entry of acceptLanguage.split(",")) {
+    const locale = resolveLocale(entry.split(";")[0]);
+    if (locale) {
+      return locale;
     }
   }
-
-  return normalizeLocale(locale);
+  return DEFAULT_LOCALE;
 }
 
-export async function setLocale(locale: string | Locale): Promise<Locale> {
-  const normalizedLocale = normalizeLocale(locale);
-  const cookieStore = await cookies();
-  cookieStore.set("locale", encodeURIComponent(normalizedLocale), {
-    maxAge: 365 * 24 * 60 * 60,
-    path: "/",
-    sameSite: "lax",
-  });
-
-  return normalizedLocale;
-}
-
-export async function getI18n(localeOverride?: string | Locale) {
-  const locale = localeOverride
-    ? normalizeLocale(localeOverride)
-    : await detectLocaleServer();
-  const t = translations[locale] ?? translations[DEFAULT_LOCALE];
-  return {
-    locale,
-    t,
-  };
+/** The request's locale together with its messages, for server components. */
+export async function getMessages(): Promise<{ locale: Locale; t: Messages }> {
+  const locale = await getLocale();
+  return { locale, t: MESSAGES[locale] };
 }

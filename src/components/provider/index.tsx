@@ -3,7 +3,7 @@
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { I18nProvider } from "@/core/i18n/context";
+import { I18nProvider } from "@/core/i18n/client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -16,9 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         enableSystem
         disableTransitionOnChange
       >
-        <I18nProvider initialLocale="en-US">
-          {children}
-        </I18nProvider>
+        <I18nProvider>{children}</I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

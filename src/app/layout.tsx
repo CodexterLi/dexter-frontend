@@ -11,8 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Drexor",
-  description: "Drexor",
+  title: "Dexter",
+  description: "Dexter frontend scaffold",
 };
 
 export default function RootLayout({

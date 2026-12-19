@@ -1,19 +1,15 @@
 "use client";
 
-import { useI18n } from "@/core/i18n/hooks";
+import { useI18n } from "@/core/i18n/client";
 
 export function LanguageToggle() {
-  const { locale, changeLocale } = useI18n();
-
-  const toggleLanguage = () => {
-    changeLocale(locale === "en-US" ? "zh-CN" : "en-US");
-  };
+  const { locale, t, setLocale } = useI18n();
 
   return (
     <button
-      onClick={toggleLanguage}
+      onClick={() => setLocale(locale === "en-US" ? "zh-CN" : "en-US")}
       className="flex items-center justify-center w-10 h-10 rounded-full bg-surface-light dark:bg-surface-dark hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-      aria-label="Toggle language"
+      aria-label={t.controls.switchLanguage}
     >
       <span className="text-xs font-semibold text-foreground">
         {locale === "en-US" ? "EN" : "中"}

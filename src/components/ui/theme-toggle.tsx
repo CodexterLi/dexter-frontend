@@ -4,15 +4,18 @@ import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
 import { useSyncExternalStore } from "react"
 
+import { useI18n } from "@/core/i18n/client"
+
 const emptySubscribe = () => () => {}
 
 /**
- * 主题切换按钮
+ * Switches between the light and dark theme.
  */
 export function ThemeToggle() {
-  // 用 resolvedTheme：defaultTheme="system" 时 theme 是 "system"，按它判断会让第一次点击无效
+  const { t } = useI18n()
+  // Use resolvedTheme: with defaultTheme="system", theme is "system" and comparing it would make the first click do nothing
   const { resolvedTheme, setTheme } = useTheme()
-  // 避免 hydration 不匹配
+  // Render a placeholder until mounted to avoid a hydration mismatch
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -31,7 +34,7 @@ export function ThemeToggle() {
     <button
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
-      aria-label="切换主题"
+      aria-label={t.controls.toggleTheme}
     >
       {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
     </button>
