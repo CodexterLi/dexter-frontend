@@ -1,5 +1,9 @@
 # Project Agent Guide
 
+`CLAUDE.md` is a single line, `@AGENTS.md`, that imports this file: the rules are written here only.
+
+**Language: everything outside `docs/` is in English**: code comments, log and error messages, scripts, configuration, comments in `.env.example` and the Makefile, `AGENTS.md`, the READMEs next to the code (such as `src/server/README.md`) and commit messages. UI copy is the exception: it lives in the locale files under `src/core/i18n/messages/`. **Documents under `docs/` are in Chinese.** `README.md` is in English and `README.zh-CN.md` is its Chinese mirror; keep the two in sync.
+
 ## Structure
 
 - Keep application source under `src/`.
@@ -14,11 +18,11 @@
 - Put business API calls in `src/services/`.
 - Put cross-module shared types in `src/types/`.
 - Keep domain-specific types next to the domain that owns them.
-- `src/core/` is for app-wide capabilities such as i18n, settings, notification, and config.
+- `src/core/` is for app-wide capabilities such as i18n.
 - `src/lib/` is for reusable, domain-neutral utilities.
 - `src/hooks/` is for cross-module hooks.
 - Put client request state wrappers in `src/hooks/queries/`.
-- Import cross-module hooks through the barrel (`@/hooks`), not deep paths like `@/hooks/use-mobile`. Files inside `src/hooks/` import siblings by relative path, never via the barrel.
+- Import cross-module hooks through the barrel (`@/hooks`), not deep paths like `@/hooks/queries/use-example`. Files inside `src/hooks/` import siblings by relative path, never via the barrel.
 - `src/features/` holds domain-oriented modules. Each subfolder owns one domain's components, hooks, and types. See `src/features/README.md`.
 - `src/server/` is the Next-hosted backend (database access, SDKs, secrets). See `src/server/README.md` and the Server section below.
 - Do not introduce `src/domains/`.
@@ -74,7 +78,10 @@
 
 ## i18n
 
-- Keep translations in `src/core/i18n/locales/`.
+- Supported locales and the cookie live in `src/core/i18n/config.ts`; messages live in `src/core/i18n/messages/`, one file per locale. `en-US.ts` defines the shape (`Messages`) and every other locale must match it, so a missing key fails `pnpm typecheck`.
+- Server components read the locale with `getMessages()` from `@/core/i18n/server` (cookie `locale`, then `Accept-Language`, then `en-US`). Calling it makes the component dynamic, so render it inside `<Suspense>`.
+- Client components use `useI18n()` from `@/core/i18n/client` (`{ locale, t, setLocale }`). The first render uses `en-US` to match the static shell, then switches to the user's locale. `setLocale` writes the cookie and refreshes server components.
+- Fill placeholders with `formatMessage(t.section.key, { name })`.
 - Do not add a second top-level `src/locales/` tree.
 
 ## Verification
@@ -84,19 +91,19 @@
 - Run `pnpm build` after moving Next.js entry files, changing aliases, or touching `src/app` / `src/proxy.ts` / `src/server`.
 - `make upgrade` moves every dependency to its latest version except TypeScript, which is held at 6.x by `pnpm.updateConfig.ignoreDependencies` in `package.json`: `typescript-eslint` (pulled in by `eslint-config-next`) rejects TypeScript 7, so `pnpm lint` fails with it. Remove the hold once `typescript-eslint` supports TypeScript 7. After upgrading, run `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
 
-## 文档
+## Docs
 
-文档在 `docs/`，分类和写法见 `docs/README.md`。`docs/` 不会自动读入，用到时按下面去读：
+The docs are in `docs/`; their categories and how to write them are in `docs/README.md`. `docs/` is not loaded automatically; read what you need from it:
 
-- 系统怎么搭、架构决策：`docs/architecture.md`
-- 每个业务域现在的行为、代码在哪：`docs/features/`
-- 怎么调独立后端，页面和 Server Function：`docs/api/README.md`
-- 本地开发、配置项：`docs/dev/`
-- 已知问题、待用户回答的问题：`docs/todo/README.md`
+- How the system is put together, architecture decisions: `docs/architecture.md`
+- How each business domain behaves now and where its code is: `docs/features/`
+- Calling the standalone backend, pages and Server Functions: `docs/api/README.md`
+- Local development, configuration: `docs/dev/`
+- Known issues, questions waiting for the user: `docs/todo/README.md`
 
-改了代码，同一次改动里更新文档，不留到以后：
+When you change code, update the docs in the same change, not later:
 
-- 行为变了：改 `docs/features/` 下对应的那一篇。加了新的业务域：新建一篇。
-- 接口增、改、删：更新 `docs/api/`。`docs/api/contract.yaml` 除外，它只能整份从别的仓库拷过来。
-- 有下游看得见的变化：在 `docs/changelog/` 这个月的文件里加一行。
-- 收尾前跑 `make docs-check`（`make check` 也会跑它），它不过就不算做完。
+- Behavior changed: update the matching document under `docs/features/`. A new business domain gets a new document.
+- An API added, changed or removed: update `docs/api/`. `docs/api/contract.yaml` is the exception: it is only ever copied whole from another repository.
+- A change downstream can see: add a line to this month's file in `docs/changelog/`.
+- Run `make docs-check` before you finish (`make check` runs it too); the work is not done until it passes.

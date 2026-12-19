@@ -5,8 +5,8 @@ import { Pool } from "pg";
 import { serverEnv } from "@/server/env";
 
 /**
- * PostgreSQL 连接池单例。
- * dev 热重载会反复执行模块，所以挂在 globalThis 上复用；连接串只从 serverEnv 读。
+ * PostgreSQL connection pool singleton.
+ * Dev hot reload re-runs modules, so the pool hangs off globalThis to be reused; the connection string is read only from serverEnv.
  */
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
@@ -22,7 +22,7 @@ export function getPool(): Pool {
   return globalForPg.pgPool;
 }
 
-/** 只读查询的便捷封装：参数化 SQL，返回行数组 */
+/** Convenience wrapper for read-only queries: parameterized SQL, returns an array of rows */
 export async function query<Row extends Record<string, unknown>>(
   text: string,
   params: unknown[] = [],

@@ -1,13 +1,13 @@
-# example（模板域，删掉即可）
+# example (template domain, just delete it)
 
-演示 `src/server/<domain>/` 的标准形状，没有业务含义。新建域时复制本目录并改名。
+Shows the standard shape of `src/server/<domain>/`; it has no business meaning. When adding a domain, copy this directory and rename it.
 
 ```
 server/example/
-  schema.ts     入参 zod schema + parse 函数（类型由 schema 推导）
-  service.ts    业务逻辑 / 数据访问（import "server-only"）：greet 纯计算、pingDatabase 走 ../db
-  actions.ts    "use server" 边界：校验 → service → ActionResult
-  index.ts      服务端 barrel（仅 app/** 服务端组件与脚本使用）
+  schema.ts     input zod schema + parse function (types inferred from the schema)
+  service.ts    business logic / data access (import "server-only"): greet is pure computation, pingDatabase goes through ../db
+  actions.ts    "use server" boundary: validate → service → ActionResult
+  index.ts      server barrel (only for server components and scripts under app/**)
 ```
 
-客户端消费方式见 `src/hooks/queries/use-example.ts`。
+For how the client consumes it, see `src/hooks/queries/use-example.ts`.

@@ -1,12 +1,16 @@
 import { Suspense } from "react";
 
+import { HomeText } from "@/app/home-text";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { formatMessage } from "@/core/i18n";
+import { getMessages } from "@/core/i18n/server";
 import { pingDatabase } from "@/server/example";
 
-/** 模板演示：服务端组件直接调 src/server（SSR 路径）；客户端路径见 hooks/queries/use-example.ts */
+/** Template demo: a server component calls src/server directly (the SSR path); the client path is hooks/queries/use-example.ts */
 async function DatabaseStatus() {
-  // 先把结果收敛成数据，再构造 JSX（lint 规则 react-hooks/error-boundaries 不允许在 try/catch 里写 JSX）
+  const { t } = await getMessages();
+  // Turn the outcome into data before building JSX (the react-hooks/error-boundaries lint rule forbids JSX inside try/catch)
   const status = await pingDatabase().then(
     (value) => ({ ok: true as const, value }),
     (error: Error) => ({ ok: false as const, message: error.message }),
@@ -14,8 +18,11 @@ async function DatabaseStatus() {
   return (
     <p className="text-muted-foreground text-xs tabular-nums">
       {status.ok
-        ? `数据库已连接 · ${status.value.version.split(" ").slice(0, 2).join(" ")} · ${status.value.now}`
-        : `数据库未连接：${status.message}（检查 .env 的 DATABASE_URL）`}
+        ? formatMessage(t.home.databaseConnected, {
+            version: status.value.version.split(" ").slice(0, 2).join(" "),
+            now: status.value.now,
+          })
+        : formatMessage(t.home.databaseUnavailable, { message: status.message })}
     </p>
   );
 }
@@ -27,11 +34,9 @@ export default function Home() {
         <LanguageToggle />
         <ThemeToggle />
       </div>
-      <h1 className="text-4xl font-bold tracking-tight">Drexor</h1>
-      <p className="text-muted-foreground max-w-md text-center text-sm">
-        Frontend scaffold. Authentication and product UI to be built here.
-      </p>
-      <Suspense fallback={<p className="text-muted-foreground text-xs">连接数据库…</p>}>
+      <h1 className="text-4xl font-bold tracking-tight">Dexter</h1>
+      <HomeText kind="subtitle" className="text-muted-foreground max-w-md text-center text-sm" />
+      <Suspense fallback={<HomeText kind="databaseChecking" className="text-muted-foreground text-xs" />}>
         <DatabaseStatus />
       </Suspense>
     </main>

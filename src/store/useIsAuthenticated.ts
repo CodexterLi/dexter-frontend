@@ -7,8 +7,8 @@ interface AuthState {
 }
 
 /**
- * 认证状态
- * @returns {Object} - 认证状态
+ * Auth state
+ * @returns {Object} - Auth state
  */
 export const useIsAuthenticated = create<AuthState>()(
     persist(

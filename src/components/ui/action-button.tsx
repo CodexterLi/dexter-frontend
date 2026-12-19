@@ -7,21 +7,21 @@ export type ActionButtonStatus = "idle" | "loading" | "success" | "disabled";
 
 export interface ActionButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
-  /** 按钮当前状态 */
+  /** Current button status */
   status?: ActionButtonStatus;
-  /** 默认状态文案 */
+  /** Label in the idle state */
   idleText?: React.ReactNode;
-  /** 加载中文案 */
+  /** Label while loading */
   loadingText?: React.ReactNode;
-  /** 成功状态文案 */
+  /** Label in the success state */
   successText?: React.ReactNode;
-  /** 禁用状态文案 */
+  /** Label in the disabled state */
   disabledText?: React.ReactNode;
-  /** 默认状态图标 */
+  /** Icon in the idle state */
   idleIcon?: React.ReactNode;
-  /** 成功状态图标 */
+  /** Icon in the success state */
   successIcon?: React.ReactNode;
-  /** 是否显示加载动画 */
+  /** Whether to show the loading spinner */
   showSpinner?: boolean;
 }
 
@@ -30,12 +30,12 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     {
       className,
       status = "idle",
-      idleText = "MINT TICKET",
+      idleText = "Submit",
       loadingText = "Processing...",
-      successText = "YOU ARE IN!",
+      successText = "Done",
       disabledText,
-      idleIcon = "🚀",
-      successIcon = "✅",
+      idleIcon,
+      successIcon,
       showSpinner = true,
       onClick,
       ...props

@@ -5,26 +5,26 @@ import type {
 } from "@/types/auth";
 
 /**
- * 以下为借鉴参考 立项之后 重新调整
+ * The code below is for reference only; rework it once the project is set up
  */
 
 /**
- * 认证服务
- * @description 路径对齐后端 /api/v1/auth/*；仅钱包登录。request 层自动 camel/snake 互转、带 cookie，
- *   并在 401 时自动尝试 /api/v1/auth/refresh 续期。
+ * Auth service
+ * @description Paths match the backend's /api/v1/auth/*; wallet login only. The request layer converts camel/snake case
+ *   automatically, sends cookies, and on a 401 tries /api/v1/auth/refresh to renew the session.
  */
 export const authService = {
   /**
-   * 获取当前用户信息
-   * @description 返回 id、钱包地址、role、邀请码与激活状态
+   * Get the current user's info
+   * @description Returns the id, wallet address, role, invite code and activation status
    */
   getMe(): Promise<UserInfoResponse> {
     return request.get<UserInfoResponse>(AUTH_PATHS.me);
   },
 
   /**
-   * 登出
-   * @description 登出并清除认证 Cookie
+   * Log out
+   * @description Logs out and clears the auth cookies
    */
   logout(): Promise<void> {
     return request.post<void>(AUTH_PATHS.logout, {});

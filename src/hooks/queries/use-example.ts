@@ -6,9 +6,9 @@ import { unwrap } from "@/lib/action-result";
 import { greetAction, pingDatabaseAction } from "@/server/example/actions";
 
 /**
- * 模板：客户端如何消费 Server Function（删掉即可）。
- * - 只 import `@/server/<domain>/actions`，Next 会把它替换成 RPC 存根，service / db 不会进客户端包；
- * - `unwrap` 把 ActionResult 的失败转成 throw，交给 React Query 的 error 状态。
+ * Template: how the client consumes a Server Function (just delete it).
+ * - Import only `@/server/<domain>/actions`; Next replaces it with an RPC stub, so service / db never reach the client bundle;
+ * - `unwrap` turns an ActionResult failure into a throw, handing it to React Query's error state.
  */
 export function useGreet() {
   return useMutation({
@@ -16,7 +16,7 @@ export function useGreet() {
   });
 }
 
-/** 查询型例子：连库自检，失败不重试（连不上就是连不上） */
+/** A query example: database self-check, no retry on failure (if it can't connect, it can't connect) */
 export function useDatabaseStatus() {
   return useQuery({
     queryKey: ["example", "database-status"],

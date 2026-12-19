@@ -18,8 +18,8 @@
 ### GET /
 
 - 服务端组件直接调模板域的连库自检，不经过 Server Function。
-- 构建时预渲染成静态外壳；连库状态那一行在 `Suspense` 里，请求时流式补上，等待时显示「连接数据库…」。
-- 连上时显示数据库版本的前两个词和数据库当前时间；连不上时显示「数据库未连接：」加错误原文和「（检查 .env 的 DATABASE_URL）」。错误原文会显示给任何访客，记在 [todo/](../../todo/README.md) 的 06。
+- 构建时预渲染成静态外壳；连库状态那一行在 `Suspense` 里，请求时流式补上，等待时显示「正在连接数据库…」。文案按访客的语言出，规则见 [features/界面/](../../features/界面/01-语言与主题.md)。
+- 连上时显示数据库版本的前两个词和数据库当前时间；连不上时显示「数据库未连接：」加错误原文和「（检查 .env 的 DATABASE_URL）」，英文界面是 `Database unavailable: … (check DATABASE_URL in .env)`。错误原文会显示给任何访客，记在 [todo/](../../todo/README.md) 的 06。
 
 ### Proxy：?invite_code=
 
@@ -51,8 +51,8 @@
 
 | `code` | 什么时候 |
 | --- | --- |
-| `validation` | 入参没通过校验。`error` 是所有校验信息用全角分号「；」连起来 |
-| `internal` | 其它异常。`error` 是异常的原文，没有原文时是「未知错误」；服务端日志另记一条 error |
+| `validation` | 入参没通过校验。`error` 是所有校验信息用 `; ` 连起来 |
+| `internal` | 其它异常。`error` 是异常的原文，没有原文时是 `Unknown error`；服务端日志另记一条 error |
 | `unauthorized` | 类型里有，现在没有代码返回它 |
 | `not_found` | 类型里有，现在没有代码返回它 |
 
@@ -66,7 +66,7 @@
 | --- | --- | --- | --- | --- |
 | `name` | string | 是 | 去掉首尾空格后 1 到 32 个字符 | 称呼 |
 
-只有空格的称呼返回「名字不能为空」。入参整个省略或缺 `name` 时同样返回 `validation`，但提示是 zod 的英文默认文字，不是中文。
+只有空格的称呼返回 `Name must not be empty`，超长返回 `Name must be at most 32 characters`。入参整个省略或缺 `name` 时同样返回 `validation`，提示是 zod 的默认文字。
 
 ### Greeting
 
@@ -74,7 +74,7 @@
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
-| `message` | string | 「你好，」加称呼 |
+| `message` | string | `Hello, ` 加称呼 |
 | `at` | string（ISO 8601 时间） | 生成的时间 |
 
 ### DatabaseStatus

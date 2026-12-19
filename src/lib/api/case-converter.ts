@@ -1,9 +1,9 @@
 /**
- * camelCase ↔ snake_case 转换工具
+ * camelCase ↔ snake_case conversion
  *
- * 前端使用 camelCase，后端 (FastAPI) 使用 snake_case。
- * 请求时把对象 key 转成 snake_case，响应时转回 camelCase。
- * 递归处理嵌套对象与数组，保留非普通对象 (Date / File 等) 原样。
+ * The frontend uses camelCase, the backend (FastAPI) uses snake_case.
+ * Object keys are converted to snake_case on requests and back to camelCase on responses.
+ * Nested objects and arrays are handled recursively; non-plain objects (Date / File, etc.) are kept as they are.
  */
 
 function snakeKey(key: string): string {
