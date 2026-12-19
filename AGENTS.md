@@ -1,0 +1,102 @@
+# Project Agent Guide
+
+## Structure
+
+- Keep application source under `src/`.
+- Keep `public/` at the repository root. Do not move it into `src/`.
+- Keep Next.js route files under `src/app/`.
+- Keep the global Next.js proxy at `src/proxy.ts`, next to `src/app/`.
+- Use `@/*` imports for source modules. The alias points to `src/*`.
+
+## Module Boundaries
+
+- `src/lib/api/` is for API infrastructure only: request clients, interceptors, error handling, and request/response normalization.
+- Put business API calls in `src/services/`.
+- Put cross-module shared types in `src/types/`.
+- Keep domain-specific types next to the domain that owns them.
+- `src/core/` is for app-wide capabilities such as i18n, settings, notification, and config.
+- `src/lib/` is for reusable, domain-neutral utilities.
+- `src/hooks/` is for cross-module hooks.
+- Put client request state wrappers in `src/hooks/queries/`.
+- Import cross-module hooks through the barrel (`@/hooks`), not deep paths like `@/hooks/use-mobile`. Files inside `src/hooks/` import siblings by relative path, never via the barrel.
+- `src/features/` holds domain-oriented modules. Each subfolder owns one domain's components, hooks, and types. See `src/features/README.md`.
+- `src/server/` is the Next-hosted backend (database access, SDKs, secrets). See `src/server/README.md` and the Server section below.
+- Do not introduce `src/domains/`.
+
+## Features
+
+- Group domain-specific components and hooks under `src/features/<domain>/`.
+- Each domain follows the same shape: `components/`, `hooks/`, an `index.ts` barrel re-exporting both, and a `README.md`.
+- Import a domain through its barrel, for example `@/features/account`.
+- A feature may import from `@/components/ui`, `@/lib`, `@/core`, `@/hooks`, `@/services`, and `@/types`.
+- A feature must not import another feature's internals. Promote shared code to `@/lib`, `@/hooks`, or `@/components/ui`.
+- Keep `@/components/ui` domain-neutral (design system); do not put domain code there.
+
+## Server (Next-hosted backend)
+
+- Put server-side business code under `src/server/<domain>/` with the fixed shape `schema.ts` (zod input) / `service.ts` (logic, `import "server-only"`) / `actions.ts` (`"use server"` boundary) / `index.ts` (server-only barrel). `src/server/example/` is the template; copy, rename, then delete it.
+- Client code (features, hooks, components) may import **only** `@/server/<domain>/actions`. `service.ts`, `db.ts`, and barrels are for `src/app/**` server components, route handlers, and scripts.
+- Server Functions are public endpoints: re-validate every input with zod on the server.
+- Server Functions return `ActionResult<T>` (`src/types/action-result.ts`) via `run()` from `src/server/action-result.ts`; never rely on thrown errors reaching the client (Next redacts them in production). Client side, `unwrap()` from `@/lib/action-result` turns failures into thrown errors for React Query.
+- Keep actions thin (parse → service → result) and services free of HTTP/cookie/Next APIs; read session in the action, pass ids to the service.
+- Cross-layer DTOs live in `src/types/<domain>.ts`; inferred input types live in `schema.ts`.
+- `src/lib/api/request` (axios) and `src/services/` are for a standalone backend only. Do not add `src/app/api` route handlers that duplicate an existing Server Function; route handlers exist for non-React callers (webhooks, external systems, streaming).
+- Server-only env vars are read in `src/server/env.ts` (`serverEnv`, guarded by `import "server-only"`) without the `NEXT_PUBLIC_` prefix and mirrored in `.env.example`. `src/env.ts` holds only browser-visible `NEXT_PUBLIC_*` config.
+
+## Naming
+
+- Use kebab-case filenames for UI components, for example `theme-toggle.tsx`.
+- Export React components in PascalCase, for example `ThemeToggle`.
+- Use camelCase for TypeScript variables and functions.
+- Use snake_case only when matching backend payloads, URL parameters, cookies, or persisted external contracts.
+
+## API Conventions
+
+- Keep backend payload conversion inside the API layer.
+- The standalone backend (`dexter-go` / `dexter-full`) contract: endpoints under `/api/v1/*`, snake_case JSON, UUID string IDs, the session in HttpOnly cookies (`access_token` / `refresh_token`), and errors as `{"error": {"code", "message", "status", "details"}}`.
+- `request` sends cookies and no CSRF token: the backend rejects cross-origin writes by request origin (`Sec-Fetch-Site` / `Origin`). When the app is served from a different origin than the API, that origin must be listed in the backend's `cors.allowed_origins`, otherwise writes return 403.
+- On a 401, `request` refreshes the session once via `POST /api/v1/auth/refresh` and replays the request; concurrent 401s share one refresh. Pass `skipAuthRefresh: true` on login / refresh calls and `refreshOnUnauthorized: false` when creating third-party instances.
+- Every failure is an `ApiErrorClass` with `detail` / `status` / `reason`. The backend answers in Google's API error model (`error.code` is the HTTP status, `error.status` the canonical status name, `error.details[].reason` the stable cause); `reason` (for example `USER_NOT_FOUND`) is what to branch on and the key for client-side translation, never the message. The reasons every backend shares are in `ERROR_REASONS` (`src/lib/api/contract.ts`).
+- Frontend code should use camelCase objects unless it is directly modeling an external contract.
+- Use `invite_code` for invite-code URL parameters and cookies when needed.
+- Do not place React Query hooks in `src/lib/api/`; put them under `src/hooks/queries/`.
+- Backend entity IDs are UUID strings. Type them as `ApiId` (`src/types/api.ts`) and treat them as opaque: never convert them to `number`, compare them numerically, or derive ordering from them.
+
+## API Contract
+
+- `docs/api/contract.yaml` is the contract shared by the backend scaffolds (`dexter-full`, `dexter-go`, `dexter-python`), copied here byte for byte. Never edit or reformat it. `pnpm contract:check` (`make contract-check`) compares it with the copies in sibling checkouts and skips the ones that are absent.
+- `src/types/contract.gen.ts` is generated from it by `pnpm gen:api`. Never edit it by hand (ESLint ignores it); `pnpm gen:api:check` fails when it is stale.
+- A hand-written type that mirrors a contract schema (currently `ErrorResponse`) must be registered in `src/types/contract.ts`, which checks at compile time that it equals the generated type: the body of a successful response after converting its keys to camelCase, the error body as sent (the request layer does not convert the keys of a failed response).
+- Values shared with the backend (the API prefix, the auth paths) live in `src/lib/api/contract.ts`; the request layer and `src/services/` import them instead of repeating literals. `src/lib/api/contract.test.mjs` reads the contract and checks them: the prefix equals `x-contract.api-prefix`, every auth path is an operation in `paths` with the method the client sends, and the contract's field and pagination parameter names survive the camelCase / snake_case conversion.
+- Tests run on Node's built-in runner (`pnpm test`, Node 22.18+), which loads `.ts` files by stripping their types. A module imported by a test must stay self-contained: no `@/*` imports, no enums or namespaces.
+- When the app starts using another part of the contract, register it the same way: a page envelope type for `PageResponse` in `src/types/contract.ts`; a business-code table, a default page size, or the validation-failure rule (`400` + `INVALID_REQUEST`) as constants in `src/lib/api/contract.ts`, compared with `x-contract` in the test. The scaffold uses none of these yet, so nothing checks them.
+- When the contract changes: copy the new file here unchanged, run `pnpm gen:api`, fix the hand-written types and constants until `pnpm typecheck` and `pnpm test` pass, then run `pnpm contract:check`. To change the contract itself, edit one copy and copy it to every repository; never edit only this one.
+
+## i18n
+
+- Keep translations in `src/core/i18n/locales/`.
+- Do not add a second top-level `src/locales/` tree.
+
+## Verification
+
+- Run `pnpm lint` after structural or import changes.
+- Run `make check` (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `make docs-check`, `pnpm gen:api:check`) after touching `src/lib/api`, `src/services`, `src/types`, or `docs/api/contract.yaml`. Run `pnpm contract:check` after replacing the contract.
+- Run `pnpm build` after moving Next.js entry files, changing aliases, or touching `src/app` / `src/proxy.ts` / `src/server`.
+- `make upgrade` moves every dependency to its latest version except TypeScript, which is held at 6.x by `pnpm.updateConfig.ignoreDependencies` in `package.json`: `typescript-eslint` (pulled in by `eslint-config-next`) rejects TypeScript 7, so `pnpm lint` fails with it. Remove the hold once `typescript-eslint` supports TypeScript 7. After upgrading, run `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
+
+## 文档
+
+文档在 `docs/`，分类和写法见 `docs/README.md`。`docs/` 不会自动读入，用到时按下面去读：
+
+- 系统怎么搭、架构决策：`docs/architecture.md`
+- 每个业务域现在的行为、代码在哪：`docs/features/`
+- 怎么调独立后端，页面和 Server Function：`docs/api/README.md`
+- 本地开发、配置项：`docs/dev/`
+- 已知问题、待用户回答的问题：`docs/todo/README.md`
+
+改了代码，同一次改动里更新文档，不留到以后：
+
+- 行为变了：改 `docs/features/` 下对应的那一篇。加了新的业务域：新建一篇。
+- 接口增、改、删：更新 `docs/api/`。`docs/api/contract.yaml` 除外，它只能整份从别的仓库拷过来。
+- 有下游看得见的变化：在 `docs/changelog/` 这个月的文件里加一行。
+- 收尾前跑 `make docs-check`（`make check` 也会跑它），它不过就不算做完。
