@@ -18,26 +18,26 @@ export function fail(
 }
 
 /**
- * 把 service 抛出的异常收敛成 ActionResult：
- * - zod 校验失败 → validation，把所有 issue 的 message 拼成一句；
- * - 其它异常 → 记服务端日志，只把 message 带回（不要把堆栈、SQL、密钥带给客户端）。
+ * Turn an error thrown by a service into an ActionResult:
+ * - zod validation failure → validation, with the messages of all issues joined into one sentence;
+ * - any other error → log it on the server and send back only its message (never send stack traces, SQL or secrets to the client).
  */
 const logger = createLogger("action");
 
 export function toFailure(error: unknown): ActionResult<never> {
   if (error instanceof ZodError) {
     return fail(
-      error.issues.map((issue) => issue.message).join("；"),
+      error.issues.map((issue) => issue.message).join("; "),
       "validation",
     );
   }
-  logger.error("Server Function 执行失败", error);
+  logger.error("Server Function failed", error);
   return fail(
-    error instanceof Error && error.message ? error.message : "未知错误",
+    error instanceof Error && error.message ? error.message : "Unknown error",
   );
 }
 
-/** 包一层 try/catch 的便捷写法：`return run(() => service.doSomething(params))` */
+/** Shorthand for wrapping a call in try/catch: `return run(() => service.doSomething(params))` */
 export async function run<T>(task: () => Promise<T>): Promise<ActionResult<T>> {
   try {
     return ok(await task());

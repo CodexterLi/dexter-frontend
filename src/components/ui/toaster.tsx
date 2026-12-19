@@ -41,7 +41,7 @@ const variantIcons: Record<ToastVariant, React.ComponentType<{ className?: strin
 };
 
 /**
- * 显示 Toast 通知
+ * Show a toast notification
  */
 export function toast(options: ToastOptions) {
   const { 
@@ -49,7 +49,7 @@ export function toast(options: ToastOptions) {
     message, 
     variant = 'default', 
     duration = 4000, 
-    position = 'top-center',  // 改为顶部居中
+    position = 'top-center',
     action 
   } = options;
 
@@ -89,7 +89,7 @@ export function toast(options: ToastOptions) {
         <button
           onClick={() => sonnerToast.dismiss(id)}
           className="shrink-0 p-1 rounded-full hover:bg-black/10 transition-colors"
-          aria-label="关闭"
+          aria-label="Close"
         >
           <X className={cn('h-4 w-4', variantColors[variant])} />
         </button>
@@ -99,7 +99,7 @@ export function toast(options: ToastOptions) {
   );
 }
 
-// 快捷方法
+// Shorthand methods
 toast.success = (message: string, options?: Omit<ToastOptions, 'message' | 'variant'>) =>
   toast({ message, variant: 'success', ...options });
 
@@ -117,8 +117,8 @@ interface ToasterProps {
 }
 
 /**
- * Toaster 容器组件
- * 需要在 layout 中引入一次
+ * Toaster container component
+ * Must be rendered once in the layout
  */
 export function Toaster({ position = 'top-center' }: ToasterProps) {
   return (

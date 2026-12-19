@@ -19,7 +19,7 @@
 
 - 它只能整份从别的仓库原样拷过来：不在这里改、不格式化、不移动。`pnpm contract:check` 和同级后端的 `make contract-check` 都按 `docs/api/contract.yaml` 这个路径找它，测试和类型生成也读这个路径。
 - 它只约定所有后端都一致的部分：`paths` 里只有健康检查和公钥两个接口约定了响应体，其余只约定「存在且方法一致」。各后端完整的接口定义在各自仓库里（`dexter-go`、`dexter-full` 是 `docs/api/openapi.yaml`）。
-- `pnpm gen:api` 从它生成 `src/types/contract.gen.ts`；手写类型和共用常量怎么对齐它、契约变了怎么同步，见根目录 `CLAUDE.md` 的 API Contract 一节。
+- `pnpm gen:api` 从它生成 `src/types/contract.gen.ts`；手写类型和共用常量怎么对齐它、契约变了怎么同步，见根目录 `AGENTS.md` 的 API Contract 一节。
 
 ### 路由
 

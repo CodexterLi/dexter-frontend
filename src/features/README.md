@@ -1,76 +1,67 @@
 # Features
 
-按**业务域**组织的功能模块。每个子目录拥有该域的视图、hooks、类型,并通过唯一的 `index.ts` barrel 对外暴露。
+Feature modules organized by **business domain**. Each subfolder owns that domain's views, hooks and types, and exposes them through a single `index.ts` barrel.
 
-这份文档记录**拆解逻辑**——即"一段代码应该放哪"的判定规则。改动目录结构前先读这里。
+This document records the **decomposition logic**, that is, the rules for deciding "where a piece of code belongs". Read it before changing the directory structure.
 
 ## Domains
 
-| 域 | 职责 |
+| Domain | Responsibility |
 | --- | --- |
-| `account/` | 用户账户:资料、订阅状态、设置 |
-| `admin/` | 管理后台:用户、资金、策略、看板 |
-| `assets/` | 资产:总览、账本、提现、收益 |
-| `home/` | 首页:信号台、概览 |
-| `invite/` | 邀请与推荐、合伙人 |
-| `onboarding/` | 准入门禁:钱包连接、订阅校验 |
-| `subscription/` | 订阅支付 |
-| `trade/` | 交易:订单、凭据、策略、盈亏、执行台 |
+| `account/` | The signed-in user's account and profile |
+| `invite/` | Invite codes and referrals |
 
-新增一个域 = 复制任一 feature 的形状。
+Both are empty starting points. Adding a domain = copying the shape of an existing one.
 
 ## Structure
 
-每个域都是同一种形状:
+Every domain has the same shape:
 
 ```
 features/<domain>/
-  components/   # 该域的视图组件(kebab-case;可再按子域分文件夹)
-  hooks/        # 仅该域使用的组合 hook(use-*.ts;没有就不建此文件夹)
-  types.ts      # 该域的领域类型(大到需要拆分前,保持单文件)
-  index.ts      # 公共入口 —— 只从这里 re-export 对外的东西
-  README.md     # 域内说明
+  components/   # the domain's view components (kebab-case; may be split further into subdomain folders)
+  hooks/        # composite hooks used only by this domain (use-*.ts; don't create the folder if there are none)
+  types.ts      # the domain's types (keep a single file until it grows big enough to split)
+  index.ts      # public entry: re-export what is public only from here
+  README.md     # notes for the domain
 ```
 
-对外一律通过 barrel 引入:
+From outside, always import through the barrel:
 
 ```ts
 import { InviteView } from "@/features/invite";
 ```
 
-域内文件之间用**相对路径**(`./` `../`);跨域、跨共享层用 `@/` **绝对路径**。
+Files within a domain use **relative paths** (`./` `../`); across domains and into shared layers use `@/` **absolute paths**.
 
-## 拆解逻辑:一段代码放哪?
+## Decomposition logic: where does a piece of code go?
 
-### 组件
+### Components
 
-- **业务无关、任意域可复用** → `@/components/*`(`ui` / `common` / `brand` / `layout` / `provider`)。
-- **只服务某个域** → `features/<域>/components/`。
-- 判据:它一旦开始依赖具体业务数据/类型,就属于 feature,不许留在 `components/`。
+- **Business-agnostic, reusable by any domain** → `@/components/*` (`ui` / `provider`).
+- **Serves only one domain** → `features/<domain>/components/`.
+- Criterion: once it starts depending on specific business data/types, it belongs to a feature and must not stay in `components/`.
 
-### Hooks —— 这是最容易放错的地方
+### Hooks: the easiest thing to put in the wrong place
 
-分两类,分界线是**"它在组织哪种东西"**:
+There are two kinds, and the dividing line is **"what kind of thing it organizes"**:
 
-- **组合 / 编排 hook**(为某个视图把多个查询 + 本地状态揉成一个,只服务本域)
-  → `features/<域>/hooks/`。例:`use-account-data`、`use-invite-data`。
-- **原始服务端状态 hook / 跨切面基础设施**
-  → 留在共享的 `@/hooks/*`,**不要**塞进 feature。
-  - `@/hooks/queries/*` —— TanStack Query 数据层。多个是**跨域共用**的
-    (`use-funds` 被 assets/invite/trade/layout 共用;`use-profits`/`use-credentials`/`use-signal-stream` 被 home+trade 共用)。
-  - `@/hooks/auth/*` —— 鉴权,几乎每个域都用。
-  - `@/hooks/use-mobile`、`use-global-shortcuts` —— 全局工具。
+- **Composite / orchestration hooks** (merge several queries + local state into one for a particular view, serving only their own domain)
+  → `features/<domain>/hooks/`. E.g. `use-account-data`, `use-invite-data`.
+- **Raw server-state hooks / cross-cutting infrastructure**
+  → stay in the shared `@/hooks/*`; **do not** stuff them into a feature.
+  - `@/hooks/queries/*`: the TanStack Query data layer. A query is often **shared across domains** (the current user's data is read by account, invite and the page layout alike).
+  - General-purpose hooks directly under `@/hooks` (e.g. `@/hooks/use-<name>`): global utilities.
 
-> **为什么数据层不拆进 feature?** 因为拆了会把**单个域自己的数据打散**:trade 同时用 `useOrders`(单域)和 `useProfits`(与 home 共用),若"单域的迁进去、共享的留下",trade 的数据 hook 就被劈成两半。数据层的价值在于**完整且内聚**(共享 query key、跨域失效),所以整层留在 `@/hooks/queries`。
+> **Why isn't the data layer split into features?** Because splitting it would **scatter a single domain's own data**: once a domain uses both a query of its own and one shared with another domain, "single-domain hooks move in and shared ones stay" cuts its data hooks in two. The value of the data layer lies in being **complete and cohesive** (shared query keys, cross-domain invalidation), so the whole layer stays in `@/hooks/queries`.
 
-### 其它共享层(都不拆进 feature)
+### Other shared layers (none of them are split into features)
 
-`@/services`(接口)、`@/types`(跨域领域类型)、`@/lib`(基础设施)、`@/core`——保持共享。
+`@/services` (API calls), `@/types` (cross-domain types), `@/lib` (infrastructure), `@/core`: these stay shared.
 
 ## Rules
 
-- 一个 feature **可以** import:`@/components/*`、`@/hooks/*`、`@/services`、`@/types`、`@/lib`、`@/core`。
-- 一个 feature **不得** import 另一个 feature 的内部文件。两域要共享,把它上提到 `@/components`、`@/hooks` 或 `@/lib`。
-  (当前 `admin` 会读多个域的数据——通过共享的 `@/hooks/queries` / `@/services`,而不是直接 import 别的 feature。)
-- `@/components/*` 永远**不 import** `@/features/*`(依赖方向单向)。
-- 领域类型跟着拥有它的域走;设计系统(`@/components/ui`)保持业务中立。
+- A feature **may** import: `@/components/*`, `@/hooks/*`, `@/services`, `@/types`, `@/lib`, `@/core`.
+- A feature **must not** import another feature's internal files. If two domains need to share something, lift it up into `@/components`, `@/hooks` or `@/lib`. A view that reads data from several domains goes through the shared `@/hooks/queries` / `@/services`, not by importing other features directly.
+- `@/components/*` **never imports** `@/features/*` (dependencies go one way).
+- Domain types follow the domain that owns them; the design system (`@/components/ui`) stays business-neutral.

@@ -17,6 +17,6 @@
 
 写代码必须遵守的规则不在这里重写：
 
-- 根目录的 `CLAUDE.md` / `AGENTS.md`：目录和模块边界、命名、调用独立后端的约定、共享契约的同步步骤、改完跑哪些检查。
+- 根目录的 `AGENTS.md`：目录和模块边界、命名、调用独立后端的约定、共享契约的同步步骤、改完跑哪些检查。
 - [src/features/README.md](../../src/features/README.md)：一段代码放 feature 还是共享层的判定规则。
 - [src/server/README.md](../../src/server/README.md)：自带后端的分层、Server Function 的输入输出、数据库、日志、配置的规则。

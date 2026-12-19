@@ -34,7 +34,27 @@ function readLocaleCookie(): string | undefined {
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith(prefix));
-  return entry ? decodeURIComponent(entry.slice(prefix.length)) : undefined;
+  if (!entry) {
+    return undefined;
+  }
+  try {
+    return decodeURIComponent(entry.slice(prefix.length));
+  } catch {
+    // Not percent-encoded by us (e.g. another app on a parent domain): ignore it.
+    return undefined;
+  }
+}
+
+/** The first browser language we support, in the user's order of preference. */
+function readBrowserLocale(): Locale | undefined {
+  const tags = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of tags) {
+    const locale = resolveLocale(tag);
+    if (locale) {
+      return locale;
+    }
+  }
+  return undefined;
 }
 
 // The locale lives outside React: the cookie when the user picked one, else the
@@ -49,7 +69,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function getClientLocale(): Locale {
-  return resolveLocale(readLocaleCookie()) ?? resolveLocale(navigator.language) ?? DEFAULT_LOCALE;
+  return resolveLocale(readLocaleCookie()) ?? readBrowserLocale() ?? DEFAULT_LOCALE;
 }
 
 function getServerLocale(): Locale {

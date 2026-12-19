@@ -1,10 +1,8 @@
 /**
- * 浏览器可见的配置：NEXT_PUBLIC_ 前缀，会打进客户端包。
- * 仅服务端的变量放 src/server/env.ts（serverEnv，受 server-only 保护）。
+ * Browser-visible config: NEXT_PUBLIC_ prefix, bundled into the client.
+ * Server-only variables go in src/server/env.ts (serverEnv, guarded by server-only).
  */
 export const env = {
-  /** 后端基址：HTTP 请求前缀（axios baseURL），也用于推导 WS 等绝对地址；空 = 同源 */
+  /** Base URL of the standalone backend: the HTTP request prefix (axios baseURL); empty = same-origin */
   NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
-  NEXT_PUBLIC_STATIC_WEBSITE_ONLY:
-    process.env.NEXT_PUBLIC_STATIC_WEBSITE_ONLY ?? "false",
 };

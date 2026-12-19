@@ -3,10 +3,10 @@ import "server-only";
 import { serverEnv } from "@/server/env";
 
 /**
- * 服务端统一日志：`createLogger(scope)` 后用 info / warn / error / debug。
- * 生产 standalone 没有请求日志，业务日志都从这里走——统一时间戳、级别与模块名，
- * `LOG_LEVEL`（debug/info/warn/error，默认 info）控制阈值。
- * 规模上来需要 JSON 日志/采样时，换 pino 并保持本文件导出的接口不变。
+ * Unified server logging: call `createLogger(scope)`, then use info / warn / error / debug.
+ * A production standalone build has no request logs, so all business logging goes through here, with a uniform timestamp, level and module name;
+ * `LOG_LEVEL` (debug/info/warn/error, default info) sets the threshold.
+ * When scale calls for JSON logs or sampling, switch to pino and keep the interface this file exports unchanged.
  */
 
 type Level = "debug" | "info" | "warn" | "error";
@@ -17,7 +17,7 @@ const LEVELS: Record<Level, number> = {
   warn: 30,
   error: 40,
 };
-// 级别从 serverEnv 读（配置值统一在 src/server/env.ts）；非法值回落到 info
+// The level is read from serverEnv (config values all live in src/server/env.ts); invalid values fall back to info
 const threshold = LEVELS[serverEnv.LOG_LEVEL as Level] ?? LEVELS.info;
 
 function write(level: Level, scope: string, message: string, extra?: unknown) {

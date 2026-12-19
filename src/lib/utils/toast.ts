@@ -1,9 +1,9 @@
 export type ToastType = "success" | "error" | "info";
 
 /**
- * 显示 toast
- * @param message 消息
- * @param type 类型
+ * Show a toast
+ * @param message Message
+ * @param type Type
  */
 export const showToast = (message: string, type: ToastType = "info") => {
     if (typeof window !== "undefined") {

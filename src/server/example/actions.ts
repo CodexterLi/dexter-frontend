@@ -7,14 +7,14 @@ import { parseGreetInput } from "./schema";
 import { greet, pingDatabase, type DatabaseStatus, type Greeting } from "./service";
 
 /**
- * "use server" 边界：客户端唯一允许 import 的服务端文件。
- * 每个导出都是 async 函数；入参先过 schema，再交给 service；返回 ActionResult。
+ * The "use server" boundary: the only server file the client is allowed to import.
+ * Every export is an async function; input goes through the schema first, then to the service; returns an ActionResult.
  */
 export async function greetAction(input: unknown): Promise<ActionResult<Greeting>> {
   return run(() => greet(parseGreetInput(input)));
 }
 
-/** 无入参的例子：连库自检 */
+/** An example with no input: database self-check */
 export async function pingDatabaseAction(): Promise<ActionResult<DatabaseStatus>> {
   return run(() => pingDatabase());
 }

@@ -40,7 +40,7 @@ function reasonOf(error: Partial<ErrorDetail> | undefined): string | undefined {
 // Normalize every failure into ApiErrorClass with a displayable detail.
 function toApiError(error: AxiosError<BackendErrorBody>): ApiErrorClass {
   if (error.code === "ECONNABORTED" && error.message.includes("timeout")) {
-    return new ApiErrorClass({ detail: "请求超时", status: 0 });
+    return new ApiErrorClass({ detail: "Request timed out", status: 0 });
   }
 
   if (error.response) {
@@ -58,7 +58,7 @@ function toApiError(error: AxiosError<BackendErrorBody>): ApiErrorClass {
 
   if (error.request) {
     const apiError: ApiError = {
-      detail: "网络错误,请检查您的网络连接",
+      detail: "Network error, please check your network connection",
       status: 0,
     };
     console.error(apiError.detail);
@@ -66,7 +66,7 @@ function toApiError(error: AxiosError<BackendErrorBody>): ApiErrorClass {
   }
 
   const apiError: ApiError = {
-    detail: `请求配置错误: ${error.message}`,
+    detail: `Request configuration error: ${error.message}`,
     status: 0,
   };
   console.error(apiError.detail);
@@ -141,7 +141,7 @@ function setupInterceptors(
  * request.get("/api/v1/auth/me");
  *
  * // Third-party API: no cookies, keep original casing
- * const binanceApi = createRequest("https://api.binance.com", {
+ * const thirdPartyApi = createRequest("https://api.example.com", {
  *   withCredentials: false,
  *   transformCase: false,
  *   refreshOnUnauthorized: false,
@@ -168,7 +168,7 @@ export function createRequest(
 
   setupInterceptors(instance, transformCase, refreshOnUnauthorized);
 
-  // 响应拦截器已把 AxiosResponse 展开成 data，axios 1.19 起类型不再默认允许这种窄化，需显式断言
+  // The response interceptor already unwraps AxiosResponse into data; since axios 1.19 the types no longer allow this narrowing by default, so assert it explicitly
   const unwrap = <T>(promise: Promise<unknown>) => promise as Promise<T>;
 
   return {
@@ -207,33 +207,24 @@ export function createRequest(
 }
 
 /**
- * Default instance. Same-origin: Next rewrites proxy /api/* to the AI backend
- * (services/ai, see next.config.ts), so no cross-origin base URL is needed.
+ * Default instance, pointed at the standalone backend (`NEXT_PUBLIC_API_BASE_URL`).
+ * Left empty, requests go to the page's own origin, which serves no `/api` routes.
  */
 export const request = createRequest(env.NEXT_PUBLIC_API_BASE_URL);
 
 /**
- * 例子:
+ * Examples:
  */
 // import { createRequest, request } from "@/lib/api/request";
 
-// // 1. 内部后端服务 (使用默认 request)
-// request.get("/user/api/v1/auth/me");
+// // 1. Internal backend service (uses the default request)
+// request.get("/api/v1/auth/me");
 
-// // 2. 第三方 API - Binance (不需要 cookie，不转换命名风格)
-// const binanceApi = createRequest("https://api.binance.com", {
-//   withCredentials: false,
-//   transformCase: false,
-//   refreshOnUnauthorized: false,
-// });
-// binanceApi.get("/api/v3/ticker/price");
-
-// // 3. 第三方 API - CoinGecko (不需要 cookie，保持原始响应格式)
-// const coingeckoApi = createRequest("https://api.coingecko.com", {
+// // 2. Third-party API (no cookies, no case conversion, keep the original response format)
+// const thirdPartyApi = createRequest("https://api.example.com", {
 //   withCredentials: false,
 //   transformCase: false,
 //   refreshOnUnauthorized: false,
 //   timeout: 30000,
 // });
-// coingeckoApi.get("/api/v3/coins/bitcoin");
-
+// thirdPartyApi.get("/v1/items");

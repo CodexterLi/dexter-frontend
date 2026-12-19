@@ -26,7 +26,7 @@
 | `detail` | 可以展示的说明：后端的 `detail` 或 `error.message`，没有就用 HTTP 状态文字 |
 | `message` | 后端的 `message` 或 `error.message`；没有时等于 `detail` |
 
-请求层自己产生的三种失败，`detail` 是固定的中文：超时「请求超时」，断网「网络错误,请检查您的网络连接」，请求配置错误「请求配置错误: 」加原因。除了超时，每次失败都在浏览器控制台打一行 `detail`。
+请求层自己产生的三种失败，`detail` 是固定的英文：超时 `Request timed out`，断网 `Network error, please check your network connection`，请求配置错误 `Request configuration error: ` 加原因。除了超时，每次失败都在浏览器控制台打一行 `detail`。
 
 所有后端都会用到的 reason 和对应的状态码见 [../contract.yaml](../contract.yaml) 的 `x-contract.errors`；请求层的 `ERROR_REASONS` 和它一一对应，由测试核对。
 

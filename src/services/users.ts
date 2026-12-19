@@ -4,22 +4,22 @@ import type { ApiId } from "@/types";
 import type { UserInfoResponse } from "@/types/auth";
 
 /**
- * 用户服务
- * @description 路径对齐后端 /api/v1/users/*；当前后端只提供当前用户与按 ID 查询。
+ * User service
+ * @description Paths match the backend's /api/v1/users/*; the backend currently offers only the current user and lookup by ID.
  */
 export const usersApi = {
   /**
-   * 获取当前用户信息
-   * @description 与 /api/v1/auth/me 返回同一用户 DTO，供用户域调用使用。
+   * Get the current user's info
+   * @description Returns the same user DTO as /api/v1/auth/me, for use by the users domain.
    */
   getMe(): Promise<UserInfoResponse> {
     return request.get<UserInfoResponse>(`${API_PREFIX}/users/me`);
   },
 
   /**
-   * 按 ID 获取用户
-   * @description 查询指定用户信息，后端会返回 id、walletAddress、role、inviteCode 与状态。
-   * @param id - 用户 ID（UUID 字符串）
+   * Get a user by ID
+   * @description Looks up the given user; the backend returns the id, walletAddress, role, inviteCode and status.
+   * @param id - User ID (UUID string)
    */
   getById(id: ApiId): Promise<UserInfoResponse> {
     return request.get<UserInfoResponse>(`${API_PREFIX}/users/${id}`);
