@@ -17,13 +17,13 @@ export function fail(
   return { ok: false, error, code };
 }
 
+const logger = createLogger("action");
+
 /**
  * Turn an error thrown by a service into an ActionResult:
  * - zod validation failure → validation, with the messages of all issues joined into one sentence;
  * - any other error → log it on the server and send back only its message (never send stack traces, SQL or secrets to the client).
  */
-const logger = createLogger("action");
-
 export function toFailure(error: unknown): ActionResult<never> {
   if (error instanceof ZodError) {
     return fail(

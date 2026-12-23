@@ -1,13 +1,15 @@
 /**
  * camelCase ↔ snake_case conversion
  *
- * The frontend uses camelCase, the backend (FastAPI) uses snake_case.
+ * The frontend uses camelCase, the backend uses snake_case.
  * Object keys are converted to snake_case on requests and back to camelCase on responses.
  * Nested objects and arrays are handled recursively; non-plain objects (Date / File, etc.) are kept as they are.
  */
 
 function snakeKey(key: string): string {
-  return key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
+  return key
+    .replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)
+    .replace(/([a-z])([0-9]+)/g, "$1_$2");
 }
 
 function camelKey(key: string): string {

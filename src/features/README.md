@@ -49,11 +49,11 @@ There are two kinds, and the dividing line is **"what kind of thing it organizes
 - **Composite / orchestration hooks** (merge several queries + local state into one for a particular view, serving only their own domain)
   → `features/<domain>/hooks/`. E.g. `use-account-data`, `use-invite-data`.
 - **Raw server-state hooks / cross-cutting infrastructure**
-  → stay in the shared `@/hooks/*`; **do not** stuff them into a feature.
-  - `@/hooks/queries/*`: the TanStack Query data layer. A query is often **shared across domains** (the current user's data is read by account, invite and the page layout alike).
-  - General-purpose hooks directly under `@/hooks` (e.g. `@/hooks/use-<name>`): global utilities.
+  → live in `src/hooks/` and are imported through the `@/hooks` barrel (never deep paths); **do not** stuff them into a feature.
+  - `src/hooks/queries/`: the TanStack Query data layer. A query is often **shared across domains** (the current user's data is read by account, invite and the page layout alike).
+  - General-purpose hooks directly under `src/hooks/` (e.g. `use-<name>.ts`): global utilities.
 
-> **Why isn't the data layer split into features?** Because splitting it would **scatter a single domain's own data**: once a domain uses both a query of its own and one shared with another domain, "single-domain hooks move in and shared ones stay" cuts its data hooks in two. The value of the data layer lies in being **complete and cohesive** (shared query keys, cross-domain invalidation), so the whole layer stays in `@/hooks/queries`.
+> **Why isn't the data layer split into features?** Because splitting it would **scatter a single domain's own data**: once a domain uses both a query of its own and one shared with another domain, "single-domain hooks move in and shared ones stay" cuts its data hooks in two. The value of the data layer lies in being **complete and cohesive** (shared query keys, cross-domain invalidation), so the whole layer stays in `src/hooks/queries/` (re-exported via `@/hooks`).
 
 ### Other shared layers (none of them are split into features)
 
@@ -61,7 +61,7 @@ There are two kinds, and the dividing line is **"what kind of thing it organizes
 
 ## Rules
 
-- A feature **may** import: `@/components/*`, `@/hooks/*`, `@/services`, `@/types`, `@/lib`, `@/core`.
-- A feature **must not** import another feature's internal files. If two domains need to share something, lift it up into `@/components`, `@/hooks` or `@/lib`. A view that reads data from several domains goes through the shared `@/hooks/queries` / `@/services`, not by importing other features directly.
+- A feature **may** import: `@/components/*`, `@/hooks`, `@/services`, `@/types`, `@/lib`, `@/core`, `@/env`, and `@/server/<domain>/actions`.
+- A feature **must not** import another feature. If two domains need to share something, lift it up into `@/components`, `@/hooks` or `@/lib`. A view that reads data from several domains goes through the shared `@/hooks` / `@/services`, not by importing other features directly.
 - `@/components/*` **never imports** `@/features/*` (dependencies go one way).
 - Domain types follow the domain that owns them; the design system (`@/components/ui`) stays business-neutral.

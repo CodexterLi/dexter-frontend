@@ -1,9 +1,4 @@
 /**
- * API-related type definitions
- * Includes shared types such as errors and responses
- */
-
-/**
  * Backend entity ID: a UUID string (backend primary keys are UUIDv7, e.g. `0198f2b4-7c1a-7d3e-9a51-3f2b6c8d9e10`).
  * Always treat it as an opaque string: never convert it to a number or compare or compute on it numerically; to sort by creation time, use a timestamp field.
  */
@@ -39,11 +34,8 @@ export interface ErrorInfo {
 }
 
 /**
- * A failure as normalized by the request layer
- * @property detail - Error detail
- * @property status - HTTP status code
- * @property message - Error message
- * @property reason - Error reason given by the backend (e.g. USER_NOT_FOUND), the key into the client's translation table; absent when the failure did not come from the backend
+ * Failure normalized by the request layer.
+ * `reason` is the backend's ErrorInfo reason (e.g. USER_NOT_FOUND) and the translation key; absent on non-backend failures.
  */
 export interface ApiError {
   detail?: string;
@@ -52,24 +44,17 @@ export interface ApiError {
   reason?: string;
 }
 
-/**
- * Request-instance options
- */
 export interface CreateRequestOptions {
-  /** Whether to send credentials (cookies), default true */
+  /** Send credentials (cookies). Defaults to true. */
   withCredentials?: boolean;
-  /** Whether to convert key casing automatically (camelCase <-> snake_case), default true */
+  /** Convert keys between camelCase and snake_case. Defaults to true. */
   transformCase?: boolean;
-  /** Timeout (ms), default 20000 */
+  /** Timeout (ms). Defaults to 20000. */
   timeout?: number;
-  /** Whether to call /api/v1/auth/refresh on a 401 to renew the session and replay the original request, default true */
+  /** Refresh once via /api/v1/auth/refresh on a 401 and replay the request. Defaults to true. */
   refreshOnUnauthorized?: boolean;
 }
 
-/**
- * Custom API error class (used with Axios)
- * Extends Error, following the best practice for Promise.reject
- */
 export class ApiErrorClass extends Error {
   detail?: string;
   status?: number;
@@ -83,7 +68,6 @@ export class ApiErrorClass extends Error {
     this.reason = apiError.reason;
     this.message = apiError.message || apiError.detail || "API Error";
 
-    // Keep the prototype chain correct
     Object.setPrototypeOf(this, ApiErrorClass.prototype);
   }
 }

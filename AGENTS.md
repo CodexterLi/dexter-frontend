@@ -22,18 +22,18 @@
 - `src/lib/` is for reusable, domain-neutral utilities.
 - `src/hooks/` is for cross-module hooks.
 - Put client request state wrappers in `src/hooks/queries/`.
-- Import cross-module hooks through the barrel (`@/hooks`), not deep paths like `@/hooks/queries/use-example`. Files inside `src/hooks/` import siblings by relative path, never via the barrel.
+- Import cross-module hooks through the barrel (`@/hooks`), not deep paths; files inside `src/hooks/` use relative imports (enforced by ESLint).
 - `src/features/` holds domain-oriented modules. Each subfolder owns one domain's components, hooks, and types. See `src/features/README.md`.
 - `src/server/` is the Next-hosted backend (database access, SDKs, secrets). See `src/server/README.md` and the Server section below.
-- Do not introduce `src/domains/`.
+- Do not introduce `src/domains/` or `src/locales/` (enforced by `src/lib/structure.test.mjs`).
 
 ## Features
 
 - Group domain-specific components and hooks under `src/features/<domain>/`.
 - Each domain follows the same shape: `components/`, `hooks/`, an `index.ts` barrel re-exporting both, and a `README.md`.
-- Import a domain through its barrel, for example `@/features/account`.
-- A feature may import from `@/components/ui`, `@/lib`, `@/core`, `@/hooks`, `@/services`, and `@/types`.
-- A feature must not import another feature's internals. Promote shared code to `@/lib`, `@/hooks`, or `@/components/ui`.
+- Import a domain through its barrel (`@/features/<domain>`); features must not import other features, and `src/components/` never imports from `src/features/` (enforced by ESLint).
+- A feature may import from `@/components/*`, `@/lib`, `@/core`, `@/hooks`, `@/services`, `@/types`, `@/env`, and `@/server/<domain>/actions`.
+- Promote shared code across features to `@/lib`, `@/hooks`, or `@/components/ui`.
 - Keep `@/components/ui` domain-neutral (design system); do not put domain code there.
 
 ## Server (Next-hosted backend)
@@ -49,7 +49,7 @@
 
 ## Naming
 
-- Use kebab-case filenames for UI components, for example `theme-toggle.tsx`.
+- Use kebab-case filenames under `src/` (enforced by `src/lib/structure.test.mjs`), for example `theme-toggle.tsx`.
 - Export React components in PascalCase, for example `ThemeToggle`.
 - Use camelCase for TypeScript variables and functions.
 - Use snake_case only when matching backend payloads, URL parameters, cookies, or persisted external contracts.

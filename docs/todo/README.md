@@ -20,7 +20,6 @@
 | 06 | 错误原文直接给到浏览器：`src/server/action-result.ts:34-37` 把任意异常的 message 返回给客户端，首页 `src/app/page.tsx` 的 `DatabaseStatus` 把连库错误原文显示给访客；`src/server/README.md` 要求错误信息不带连接串等细节。是不是有意的待确认 | P2（还没排） | ⬜ 要做 |
 | 08 | `scripts/contract-check.mjs:8` 只和 `dexter-full`、`dexter-go`、`dexter-python` 比较，不包括同样持有契约副本的 `dexter-vite`（2026-11-27 五份的 shasum 一致） | P2（还没排） | ⬜ 要做 |
 | 10 | AI 助手启动 `next dev` 会往 `AGENTS.md` 末尾追加一段 Next 的说明（2026-11-27 实测）。在 `next.config.ts` 设 `agentRules: false`，还是把这一段提交进去，待定。见 [dev/01-本地开发](../dev/01-本地开发.md#出了问题) | P2（还没排） | ⬜ 要做 |
-| 11 | 没有被使用的代码：`src/lib/utils/`（复制、toast）、`src/components/ui/` 的 `action-button`、`toaster`、`src/store/useIsAuthenticated.ts` 没有被任何文件 import。留作脚手架的备用件还是删掉，待定 | P2（还没排） | ⬜ 要做 |
 
 ## 搁置
 

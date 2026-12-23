@@ -13,24 +13,33 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
   --color-border: var(--border);
 }
 
 :root {
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.16 0 0);
+  --primary: oklch(0.2 0 0);
+  --primary-foreground: oklch(0.99 0 0);
   --muted: oklch(0.95 0 0);
   --muted-foreground: oklch(0.5 0 0);
+  --success: oklch(0.52 0.14 150);
   --border: oklch(0.9 0 0);
 }
 
 .dark {
   --background: oklch(0.18 0 0);
   --foreground: oklch(0.97 0 0);
+  --primary: oklch(0.93 0 0);
+  --primary-foreground: oklch(0.18 0 0);
   --muted: oklch(0.26 0 0);
   --muted-foreground: oklch(0.72 0 0);
+  --success: oklch(0.72 0.16 150);
   --border: oklch(1 0 0 / 12%);
 }
 

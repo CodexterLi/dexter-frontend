@@ -38,7 +38,6 @@ src/
 ├── lib/          通用工具；api/ 是请求层
 ├── core/         全局能力：语言
 ├── server/       自带后端：一个域一个子目录（example 是模板）
-├── store/        Zustand 状态
 ├── types/        跨模块类型；契约生成的类型和编译期校验
 └── env.ts        浏览器可见的配置
 ```
@@ -92,7 +91,7 @@ flowchart TD
 | Google Fonts | 根布局的 Inter 字体，由 `next/font/google` 在构建和开发时下载后自托管 | `src/app/layout.tsx` | 断网时的表现未验证 |
 | 同级仓库的契约副本 | `pnpm contract:check` 逐字节比较 | `scripts/contract-check.mjs` | 找不到的仓库跳过 |
 
-浏览器里存的东西：cookie `locale`（语言，一年）、`invite_code`（邀请码，30 天）；localStorage 的 `theme`（主题，next-themes 的默认键）、`auth-storage`（登录态 store，见 [features/认证/](features/认证/01-登录与会话.md)）。会话 cookie `access_token` / `refresh_token` 由独立后端下发，HttpOnly，前端读不到。
+浏览器里存的东西：cookie `locale`（语言，一年）、`invite_code`（邀请码，30 天）；localStorage 的 `theme`（主题，next-themes 的默认键）。会话 cookie `access_token` / `refresh_token` 由独立后端下发，HttpOnly，前端读不到。
 
 配置项见 [dev/02-配置项.md](dev/02-配置项.md)。
 

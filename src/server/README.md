@@ -5,9 +5,9 @@
 | Scenario | Which path |
 | --- | --- |
 | The feature is implemented by this project itself (reading the database, running computations, calling SDKs that need secrets) | `src/server/<domain>/` + Server Function |
-| The feature is provided by a standalone backend (FastAPI, etc.) | `src/services/<domain>.ts` + `request` (axios) |
+| The feature is provided by a standalone backend | `src/services/<domain>.ts` + `request` (axios) |
 
-Both paths are transparent to the features layer: features depend only on `@/hooks/queries`, and whether a hook's `queryFn` calls a Server Function or `services` is an implementation detail. To move a domain from the built-in backend to a standalone backend, change only the hook's `queryFn`.
+Both paths are transparent to the features layer: features depend on `@/hooks` (backed by `src/hooks/queries/`), and whether a hook's `queryFn` calls a Server Function or `services` is an implementation detail. To move a domain from the built-in backend to a standalone backend, change only the hook's `queryFn`.
 
 ## Directory shape
 

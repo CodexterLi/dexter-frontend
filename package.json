@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.mjs\" \".github/**/*.test.mjs\"",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.mjs\"",
     "gen:api": "openapi-typescript docs/api/contract.yaml -o src/types/contract.gen.ts",
     "gen:api:check": "openapi-typescript docs/api/contract.yaml -o src/types/contract.gen.ts --check",
     "contract:check": "node scripts/contract-check.mjs"

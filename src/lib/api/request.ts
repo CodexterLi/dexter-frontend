@@ -211,20 +211,3 @@ export function createRequest(
  * Left empty, requests go to the page's own origin, which serves no `/api` routes.
  */
 export const request = createRequest(env.NEXT_PUBLIC_API_BASE_URL);
-
-/**
- * Examples:
- */
-// import { createRequest, request } from "@/lib/api/request";
-
-// // 1. Internal backend service (uses the default request)
-// request.get("/api/v1/auth/me");
-
-// // 2. Third-party API (no cookies, no case conversion, keep the original response format)
-// const thirdPartyApi = createRequest("https://api.example.com", {
-//   withCredentials: false,
-//   transformCase: false,
-//   refreshOnUnauthorized: false,
-//   timeout: 30000,
-// });
-// thirdPartyApi.get("/v1/items");
